@@ -39,16 +39,10 @@ public:
 		std::cout << "Frequency: " << name_ << '\n';
 
 		real_part_ = cos(w_);
-		if (real_part_ < 1e-15)
-		{
-			real_part_ = 0.0;
-		}
+		real_part_ *= (real_part_ >= 1e-15);
 
 		im_part_ = sin(w_);
-		if (im_part_ < 1e-15)
-		{
-			im_part_ = 0.0;
-		}
+		im_part_ *= (im_part_ >= 1e-15);
 
 		std::cout << "||Freq: " << w_ << " || cos(w): " << real_part_ << " || sin(w): " << im_part_ << "||\n";
 
