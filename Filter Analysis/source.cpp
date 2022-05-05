@@ -1,9 +1,7 @@
 #define _USE_MATH_DEFINES
 #include <iostream>
 #include <string>
-#include <complex>
-#include <functional>
-#include <math.h>
+#include <cmath>
 #include <array>
 
 namespace freq
