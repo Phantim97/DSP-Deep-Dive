@@ -4,3 +4,4 @@ project("DSP Theory" LANGUAGES CXX)
 
 add_subdirectory("Filter Analysis")
 add_subdirectory("Test Plugin")
+add_subdirectory("Graph Testing")
