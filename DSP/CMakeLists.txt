@@ -8,4 +8,4 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(OpenMP REQUIRED)
 
-add_executable(dsp-theory source.cpp "basics.cpp")
+add_executable(dsp-theory source.cpp "basics.cpp" "convolutions.h" "convolutions.cpp")
