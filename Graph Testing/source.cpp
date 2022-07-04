@@ -3,6 +3,52 @@
 #include "matplotlibcpp.h"
 namespace plt = matplotlibcpp;
 
+/* Quick Ref:
+Marker:
+o	circle
+s	square
+D	diamond
+d	thin diamond
+p	pentagon
+H	hexagon type 1
+h	hexagon type 2
+v	triangle down
+^	triangle up
+<	triangle left
+>	triangle right
+*	star
++	plus
+x	x
+.	point
+,	pixel
+|	vertical lines
+_	horizontal lines
+1	tri_down marker
+2	tri_up marker
+3	tri_left marker
+4	tri_right marker
+
+Line
+character	line
+-	solid
+--	dashed
+:	dotted
+-.	dash-dotted
+
+Color
+b	blue
+r	red
+g	green
+c	cyan
+m	magenta
+y	yellow
+k	black
+w	white
+
+format: "format_string" = <marker><color><line>
+plot example: plt::plot(x, "or--") //a red dashed line with o at every point
+*/
+
 static void basic_plot()
 {
 	plt::plot({ 1,3,2,4 });
