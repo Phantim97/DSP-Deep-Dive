@@ -92,9 +92,17 @@ void graph_signals()
 	convolution_ex();
 }
 
+void running_sum_ex()
+{
+	double sig_dst[sig_1_sz];
+	calc_running_sum(sig_1, sig_dst, sig_1_sz);
+	const std::vector<double> dst(sig_dst, sig_dst + sig_1_sz);
+	graph_signal(dst, "Running Sum", "c-");
+}
+
 int main()
 {
-	graph_signals();
+	running_sum_ex();
 
 	return 0;
 }

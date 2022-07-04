@@ -8,3 +8,11 @@ void convolution(const double* sig_src, double* sig_dst, const double* imp_resp,
 		}
 	}
 }
+
+void calc_running_sum(const double* sig_src, double* sig_dst, const int sig_len)
+{
+	for (int i = 0; i < sig_len; i++)
+	{
+		sig_dst[i] = sig_dst[i - 1] + sig_src[i];
+	}
+}
