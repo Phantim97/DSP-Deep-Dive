@@ -14,7 +14,7 @@ include_directories($ENV{PYTHON_39}/Lib/site-packages/numpy/core/include)
 find_package(PythonInterp REQUIRED)
 find_package(PythonLibs ${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR} EXACT REQUIRED)
 
-add_executable(dsp-theory source.cpp "basics.cpp" "convolutions.h" "convolutions.cpp")
+add_executable(dsp-theory source.cpp "basics.cpp" "convolutions.h" "convolutions.cpp" "dft.h" "dft.cpp" "vec_util.h")
 
 target_include_directories(dsp-theory PRIVATE ${PYTHON_INCLUDE_DIRS})
 target_link_libraries(dsp-theory PRIVATE ${PYTHON_LIBRARIES})

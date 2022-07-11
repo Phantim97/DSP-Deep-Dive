@@ -4,6 +4,7 @@
 #include "basics.h"
 #include "convolutions.h"
 #include "matplotlibcpp.h"
+#include "dft.h"
 namespace plt = matplotlibcpp;
 
 void signal_basics()
@@ -100,9 +101,49 @@ void running_sum_ex()
 	graph_signal(dst, "Running Sum", "c-");
 }
 
+void dft_ex()
+{
+	double sig_dst_real[sig_1_sz / 2] = {};
+	double sig_dst_im[sig_1_sz / 2] = {};
+
+	calc_sig_dft(sig_1, sig_dst_real, sig_dst_im, sig_1_sz);
+
+	graph_signal(std::vector<double>(sig_1, sig_1 + sig_1_sz), "Input Signal", "c-");
+	graph_signal(std::vector<double>(sig_dst_real, sig_dst_real + sig_1_sz / 2), "Real Signal", "c-");
+	graph_signal(std::vector<double>(sig_dst_im, sig_dst_im + sig_1_sz / 2), "Imaginary Signal", "c-");
+}
+
+//#include "vec_util.h" //alternative to vector conversion found here
+
+void dft_using_std_complex()
+{
+	std::vector<double> vectorized_sig = std::vector<double>(sig_1, sig_1 + sig_1_sz);
+	std::vector<std::complex<double>> input(vectorized_sig.size());
+	std::ranges::transform(vectorized_sig, input.begin(), [](const double da)
+	{
+		return std::complex<double>(da, 0);
+	});
+
+	const std::vector<std::complex<double>> output = dft_calc(input);
+
+	//Without this we get the same pattern reversed for the remaining sinusoids (we only need N/2)
+	std::vector<double> res_real(output.size() / 2);
+	std::vector<double> res_im(output.size() / 2);
+
+	for (int i = 0; i < output.size() / 2; i++)
+	{
+		res_real[i] = output[i].real();
+		res_im[i] = output[i].imag();
+	}
+
+	graph_signal(std::vector<double>(sig_1, sig_1 + sig_1_sz), "Input Signal", "c-");
+	graph_signal(res_real, "Real Signal", "c-");
+	graph_signal(res_im, "Imaginary Signal", "c-");
+}
+
 int main()
 {
-	running_sum_ex();
+	dft_using_std_complex();
 
 	return 0;
 }
