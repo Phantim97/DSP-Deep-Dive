@@ -18,3 +18,4 @@ add_executable(dsp-theory source.cpp "basics.cpp" "convolutions.h" "convolutions
 
 target_include_directories(dsp-theory PRIVATE ${PYTHON_INCLUDE_DIRS})
 target_link_libraries(dsp-theory PRIVATE ${PYTHON_LIBRARIES})
+target_link_libraries(dsp-theory PUBLIC OpenMP::OpenMP_CXX)
