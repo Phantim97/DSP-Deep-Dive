@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include <complex>
+#include <omp.h>
 
 enum class NumberType
 {
@@ -10,7 +11,7 @@ enum class NumberType
 
 void convert_double_to_complex(const std::vector<double>& input, std::vector<std::complex<double>>& output, const NumberType nt)
 {
-	output.reserve(input.size());
+	output.resize(input.size());
 
 	if (nt == NumberType::REAL)
 	{
@@ -28,11 +29,15 @@ void convert_double_to_complex(const std::vector<double>& input, std::vector<std
 	}
 }
 
-void merge_to_complex(const std::vector<double>& r_in, const std::vector<double>& i_in, std::vector<std::complex<double>>& out)
+std::vector<std::complex<double>> merge_to_complex(const std::vector<double>& r_in, const std::vector<double>& i_in)
 {
-	out.reserve(r_in.size());
-	std::transform(r_in.begin(), r_in.end(), i_in.begin(), out.begin(), [](const double da, const double db)
-		{
-			return std::complex<double>(da, db);
-		});
+	std::vector<std::complex<double>> out(r_in.size());
+
+	#pragma omp parallel for
+	for (int i = 0; i < out.size(); i++)
+	{
+		out[i] = std::complex<double>(r_in[i], i_in[i]);
+	}
+
+	return out;
 }

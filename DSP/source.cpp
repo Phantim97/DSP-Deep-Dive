@@ -5,6 +5,7 @@
 #include "convolutions.h"
 #include "matplotlibcpp.h"
 #include "dft.h"
+#include "vec_util.h"
 namespace plt = matplotlibcpp;
 
 void signal_basics()
@@ -59,7 +60,7 @@ void graph_signal(const std::vector<double>& signal, const std::string& title, c
 
 		for (int i = 0; i < file.size(); i++)
 		{
-			if (file[i] = ' ')
+			if (file[i] == ' ')
 			{
 				file[i] = '_';
 			}
@@ -117,7 +118,7 @@ void dft_ex()
 
 void dft_using_std_complex()
 {
-	std::vector<double> vectorized_sig = std::vector<double>(sig_1, sig_1 + sig_1_sz);
+	const std::vector<double> vectorized_sig = std::vector<double>(sig_1, sig_1 + sig_1_sz);
 	std::vector<std::complex<double>> input(vectorized_sig.size());
 	std::ranges::transform(vectorized_sig, input.begin(), [](const double da)
 	{
@@ -136,9 +137,26 @@ void dft_using_std_complex()
 		res_im[i] = output[i].imag();
 	}
 
-	graph_signal(std::vector<double>(sig_1, sig_1 + sig_1_sz), "Input Signal", "c-");
+	graph_signal(vectorized_sig , "Input Signal", "c-");
 	graph_signal(res_real, "Real Signal", "c-");
 	graph_signal(res_im, "Imaginary Signal", "c-");
+
+	std::vector<double> res_real_full(output.size());
+	std::vector<double> res_imag_full(output.size());
+	for (int i = 0; i < output.size(); i++)
+	{
+		res_real_full[i] = output[i].real();
+		res_imag_full[i] = output[i].imag();
+	}
+
+	//Convert back using idft
+	std::vector<std::complex<double>> combined = merge_to_complex(res_real_full, res_imag_full);
+	const std::vector<double> original_signal = idft_calc(combined);
+	graph_signal(original_signal, "Inverse DFT (Size N Components)", "r-");
+
+	std::vector<std::complex<double>> half_combined = merge_to_complex(res_real, res_im);
+	const std::vector<double> cleaned_signal = idft_calc(half_combined);
+	graph_signal(cleaned_signal, "Inverse DFT (Size Half N Components)", "r-");
 }
 
 int main()
