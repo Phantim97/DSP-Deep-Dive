@@ -46,7 +46,7 @@ std::vector<std::complex<double>> dft_calc(const std::vector<std::complex<double
 	return X;
 }
 
-void calc_sig_idft(double* sig_re,double* sig_im, double* res, const int idft_len)
+void calc_sig_idft(double* sig_re, double* sig_im, double* res, const int idft_len)
 {
 	for (int k = 0; k < idft_len / 2; k++)
 	{

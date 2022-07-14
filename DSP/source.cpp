@@ -119,11 +119,8 @@ void dft_ex()
 void dft_using_std_complex()
 {
 	const std::vector<double> vectorized_sig = std::vector<double>(sig_1, sig_1 + sig_1_sz);
-	std::vector<std::complex<double>> input(vectorized_sig.size());
-	std::ranges::transform(vectorized_sig, input.begin(), [](const double da)
-	{
-		return std::complex<double>(da, 0);
-	});
+	std::vector<std::complex<double>> input;
+	convert_double_to_complex(vectorized_sig, input, NumberType::REAL);
 
 	const std::vector<std::complex<double>> output = dft_calc(input);
 
@@ -141,6 +138,7 @@ void dft_using_std_complex()
 	graph_signal(res_real, "Real Signal", "c-");
 	graph_signal(res_im, "Imaginary Signal", "c-");
 
+	//Need full components to generate the original signal
 	std::vector<double> res_real_full(output.size());
 	std::vector<double> res_imag_full(output.size());
 	for (int i = 0; i < output.size(); i++)
@@ -154,6 +152,7 @@ void dft_using_std_complex()
 	const std::vector<double> original_signal = idft_calc(combined);
 	graph_signal(original_signal, "Inverse DFT (Size N Components)", "r-");
 
+	//It is worth noting that the N/2 version produces a cleaned version of the original signal
 	std::vector<std::complex<double>> half_combined = merge_to_complex(res_real, res_im);
 	const std::vector<double> cleaned_signal = idft_calc(half_combined);
 	graph_signal(cleaned_signal, "Inverse DFT (Size Half N Components)", "r-");
