@@ -118,12 +118,11 @@ void dft_ex()
 
 void dft_using_std_complex()
 {
-	const std::vector<double> vectorized_sig = std::vector<double>(sig_1, sig_1 + sig_1_sz);
+	const std::vector<double> vectorized_sig(sig_1, sig_1 + sig_1_sz);
 	std::vector<std::complex<double>> input;
 	convert_double_to_complex(vectorized_sig, input, NumberType::REAL);
 
 	const std::vector<std::complex<double>> output = dft_calc(input);
-
 	//Without this we get the same pattern reversed for the remaining sinusoids (we only need N/2)
 	std::vector<double> res_real(output.size() / 2);
 	std::vector<double> res_im(output.size() / 2);
@@ -156,6 +155,57 @@ void dft_using_std_complex()
 	std::vector<std::complex<double>> half_combined = merge_to_complex(res_real, res_im);
 	const std::vector<double> cleaned_signal = idft_calc(half_combined);
 	graph_signal(cleaned_signal, "Inverse DFT (Size Half N Components)", "r-");
+
+	const std::vector<double> mag = dft_mag(half_combined);
+	graph_signal(mag, "DFT Magnitudes", "g-");
+}
+
+//Echocardiogram
+void ekg_example()
+{
+	const std::vector<double> ekg(ekg_signal, ekg_signal + ekg_size);
+	graph_signal(ekg, "EKG", "r-");
+
+	std::vector<std::complex<double>> input;
+	convert_double_to_complex(ekg, input, NumberType::REAL);
+
+	dft_calc(input);
+
+	const std::vector<std::complex<double>> output = dft_calc(input);
+
+	//Without this we get the same pattern reversed for the remaining sinusoids (we only need N/2)
+	std::vector<double> res_real(output.size() / 2);
+	std::vector<double> res_im(output.size() / 2);
+
+	for (int i = 0; i < output.size() / 2; i++)
+	{
+		res_real[i] = output[i].real();
+		res_im[i] = output[i].imag();
+	}
+
+	graph_signal(res_real, "EKG Real", "c-");
+	graph_signal(res_im, "EKG Imaginary", "c-");
+
+	//Need full components to generate the original signal
+	std::vector<double> res_real_full(output.size());
+	std::vector<double> res_imag_full(output.size());
+	for (int i = 0; i < output.size(); i++)
+	{
+		res_real_full[i] = output[i].real();
+		res_imag_full[i] = output[i].imag();
+	}
+
+	//Convert back using idft
+	std::vector<std::complex<double>> combined = merge_to_complex(res_real_full, res_imag_full);
+	const std::vector<double> original_signal = idft_calc(combined);
+	graph_signal(original_signal, "EKG Inverse DFT (Size N Components)", "r-");
+
+	std::vector<std::complex<double>> half_combined = merge_to_complex(res_real, res_im);
+	const std::vector<double> cleaned_signal = idft_calc(half_combined);
+	graph_signal(cleaned_signal, "EKG Inverse DFT (Size Half N Components)", "r-");
+
+	const std::vector<double> mag = dft_mag(half_combined);
+	graph_signal(mag, "EKG DFT Magnitudes", "g-");
 }
 
 int main()

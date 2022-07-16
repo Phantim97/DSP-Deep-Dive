@@ -7,3 +7,5 @@ std::vector<std::complex<double>> dft_calc(const std::vector<std::complex<double
 
 void calc_sig_idft(double* sig_re, double* sig_im, double* res, const int idft_len);
 std::vector<double> idft_calc(std::vector<std::complex<double>>& in);
+
+std::vector<double> dft_mag(const std::vector<std::complex<double>>& v);

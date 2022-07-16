@@ -46,6 +46,19 @@ std::vector<std::complex<double>> dft_calc(const std::vector<std::complex<double
 	return X;
 }
 
+//Assuming length passed in was already N / 2 for size
+std::vector<double> dft_mag(const std::vector<std::complex<double>>& v)
+{
+	std::vector<double> x(v.size());
+
+	for (int k = 0; k < v.size(); k++)
+	{
+		x[k] = sqrt(pow(v[k].real(), 2) + pow(v[k].imag(), 2));
+	}
+
+	return x;
+}
+
 void calc_sig_idft(double* sig_re, double* sig_im, double* res, const int idft_len)
 {
 	for (int k = 0; k < idft_len / 2; k++)
