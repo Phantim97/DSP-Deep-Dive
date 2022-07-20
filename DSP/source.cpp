@@ -1,3 +1,4 @@
+#include <corecrt_math_defines.h>
 #include <iostream>
 #include <fstream>
 #include "waveforms.h"
@@ -206,6 +207,42 @@ void ekg_example()
 
 	const std::vector<double> mag = dft_mag(half_combined);
 	graph_signal(mag, "EKG DFT Magnitudes", "g-");
+}
+
+
+void rect_to_polar(std::vector<double> r_arr, const std::vector<double> im_arr, std::vector<double>& mag, std::vector<double>& phase)
+{
+	for (int k = 0; k < r_arr.size(); k++)
+	{
+		mag[k] = sqrt(powf(r_arr[k], 2) + powf(im_arr[k], 2));
+		if (r_arr[k] == 0)
+		{
+			r_arr[k] = pow(10, -20);
+			phase[k] = atan(im_arr[k] / r_arr[k]);
+		}
+
+		if (r_arr[k] < 0 && im_arr[k] < 0)
+		{
+			phase[k] -= M_PI;
+		}
+
+		if (r_arr[k] < 0 && im_arr[k] >= 0)
+		{
+			phase[k] += M_PI;
+		}
+	}
+}
+
+void r_t_p_ex()
+{
+	std::vector<double> real(pts_ekg_REX, pts_ekg_REX + ekg_polar_sz);
+	std::vector<double> im(pts_ekg_IMX, pts_ekg_IMX + ekg_polar_sz);
+
+	std::vector<double> mag(ekg_polar_sz);
+	std::vector<double> phase(ekg_polar_sz);
+
+
+	rect_to_polar(real, im, mag, phase);
 }
 
 int main()
