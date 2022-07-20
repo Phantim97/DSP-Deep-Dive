@@ -210,15 +210,14 @@ void ekg_example()
 }
 
 
-void rect_to_polar(std::vector<double> r_arr, const std::vector<double> im_arr, std::vector<double>& mag, std::vector<double>& phase)
+void rect_to_polar(const std::vector<double>& r_arr, const std::vector<double>& im_arr, std::vector<double>& mag, std::vector<double>& phase)
 {
 	for (int k = 0; k < r_arr.size(); k++)
 	{
 		mag[k] = sqrt(powf(r_arr[k], 2) + powf(im_arr[k], 2));
 		if (r_arr[k] == 0)
 		{
-			r_arr[k] = pow(10, -20);
-			phase[k] = atan(im_arr[k] / r_arr[k]);
+			phase[k] = atan(im_arr[k] / pow(10, -20));
 		}
 
 		if (r_arr[k] < 0 && im_arr[k] < 0)
@@ -235,8 +234,8 @@ void rect_to_polar(std::vector<double> r_arr, const std::vector<double> im_arr, 
 
 void r_t_p_ex()
 {
-	std::vector<double> real(pts_ekg_REX, pts_ekg_REX + ekg_polar_sz);
-	std::vector<double> im(pts_ekg_IMX, pts_ekg_IMX + ekg_polar_sz);
+	const std::vector<double> real(pts_ekg_REX, pts_ekg_REX + ekg_polar_sz);
+	const std::vector<double> im(pts_ekg_IMX, pts_ekg_IMX + ekg_polar_sz);
 
 	std::vector<double> mag(ekg_polar_sz);
 	std::vector<double> phase(ekg_polar_sz);
