@@ -41,3 +41,12 @@ std::vector<std::complex<double>> merge_to_complex(const std::vector<double>& r_
 
 	return out;
 }
+
+void breakdown_complex(const std::vector<std::complex<double>>& in, std::vector<double>& out_real, std::vector<double>& out_im, const int slice_factor=1)
+{
+	for (int i = 0; i < in.size(); i++)
+	{
+		out_real[i] = in[i].real();
+		out_im[i] = in[i].imag();
+	}
+}

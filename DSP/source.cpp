@@ -240,13 +240,32 @@ void r_t_p_ex()
 	std::vector<double> mag(ekg_polar_sz);
 	std::vector<double> phase(ekg_polar_sz);
 
-
 	rect_to_polar(real, im, mag, phase);
+}
+
+void complex_dft_ex()
+{
+	const std::vector<double> real(pts_20_hz_rex, pts_20_hz_rex + pts_20_hz_sz);
+	const std::vector<double> imag(pts_20_hz_imx, pts_20_hz_imx + pts_20_hz_sz);
+
+	graph_signal(real, "Time Domain Real Signal", "r-");
+	graph_signal(imag, "Time Domain Imag Signal", "r-");
+
+	const std::vector<std::complex<double>> time_domain = merge_to_complex(real, imag);
+	const std::vector<std::complex<double>> freq_domain = complex_dft(time_domain);
+
+	std::vector<double> real_res(time_domain.size());
+	std::vector<double> imag_res(time_domain.size());
+
+	breakdown_complex(freq_domain, real_res, imag_res);
+
+	graph_signal(real_res, "Freq Domain Real Signal", "c-");
+	graph_signal(imag_res, "Freq Domain Imag Signal", "c-");
 }
 
 int main()
 {
-	dft_using_std_complex();
+	complex_dft_ex();
 
 	return 0;
 }

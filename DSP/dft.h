@@ -9,3 +9,6 @@ void calc_sig_idft(double* sig_re, double* sig_im, double* res, const int idft_l
 std::vector<double> idft_calc(std::vector<std::complex<double>>& in);
 
 std::vector<double> dft_mag(const std::vector<std::complex<double>>& v);
+
+std::vector<std::complex<double>> complex_dft(const std::vector<std::complex<double>>& time_domain);
+std::vector<std::complex<double>> complex_dft_euler(const std::vector<std::complex<double>>& time_domain);
