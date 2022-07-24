@@ -7,6 +7,7 @@
 #include "matplotlibcpp.h"
 #include "dft.h"
 #include "vec_util.h"
+#include "filters.h"
 namespace plt = matplotlibcpp;
 
 void signal_basics()
@@ -263,9 +264,20 @@ void complex_dft_ex()
 	graph_signal(imag_res, "Freq Domain Imag Signal", "c-");
 }
 
+void lp_filter_test()
+{
+	std::vector<double> input(sig_1, sig_1 + sig_1_sz);
+	std::vector<double> kernel(29); //29 point filter kernel
+	std::vector<double> output(input.size() - kernel.size());
+
+	lp_windowed_sinc_filter(input, output, kernel, 0.2);
+	graph_signal(input, "Sinc Filter Input", "r-");
+	graph_signal(kernel, "Sinc Filter Kernel", "r-");
+	graph_signal(output, "Sinc Filter Output", "r-");
+}
+
 int main()
 {
 	complex_dft_ex();
-
 	return 0;
 }

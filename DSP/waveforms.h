@@ -1,7 +1,7 @@
 #pragma once
 
 /* ----------------------------------------------------------------------
-** Test input signal contains 1000Hz + 15000 Hz
+** Test input signal contains 1000Hz + 15000 Hz, Sampling Frequency 48kHz
 ** ------------------------------------------------------------------- */
 constexpr double sig_1[320] =
 {
