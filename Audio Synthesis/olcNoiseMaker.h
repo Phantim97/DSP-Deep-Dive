@@ -129,8 +129,7 @@ private:
 
 			// Block is here, so use it
 			n_block_free_--;
-			std::cout << "Block Free: " << n_block_free_ << '\n';
-
+			
 			// Prepare block for processing
 			if (ptr_wave_headers_[n_block_current_].dwFlags & WHDR_PREPARED)
 			{
