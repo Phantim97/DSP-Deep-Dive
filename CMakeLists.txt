@@ -6,4 +6,8 @@ add_subdirectory("Filter Analysis")
 add_subdirectory("Test Plugin")
 add_subdirectory("Graph Testing")
 add_subdirectory("DSP")
-add_subdirectory("Audio Synthesis")
+
+# We will restict to only msvc_x86 due to winmm.lib failing in clang and/or x64
+IF (CMAKE_SIZEOF_VOID_P EQUAL 4 AND MSVC)
+	add_subdirectory("Audio Synthesis")
+endif()

@@ -24,10 +24,9 @@ int main()
 	//link noise function with sound machine
  	sound.SetUserFunction(make_noise); //time variable will always be increasing
 
-	while (1)
-	{
-		
-	}
+	Sleep(5000);
+
+	sound.Stop();
 
 	return 0;
 }
