@@ -2,7 +2,7 @@
 #include "PluginEditor.h"
 
 //==============================================================================
-TestAudioProcessor::TestAudioProcessor()
+TimAudioProcessor::TimAudioProcessor()
      : AudioProcessor (BusesProperties()
      #if ! JucePlugin_IsMidiEffect
      #if ! JucePlugin_IsSynth.withInput("Input",  juce::AudioChannelSet::stereo(), true)
@@ -12,17 +12,17 @@ TestAudioProcessor::TestAudioProcessor()
 {
 }
 
-TestAudioProcessor::~TestAudioProcessor()
+TimAudioProcessor::~TimAudioProcessor()
 {
 }
 
 //==============================================================================
-const juce::String TestAudioProcessor::getName() const
+const juce::String TimAudioProcessor::getName() const
 {
     return JucePlugin_Name;
 }
 
-bool TestAudioProcessor::acceptsMidi() const
+bool TimAudioProcessor::acceptsMidi() const
 {
    #if JucePlugin_WantsMidiInput
     return true;
@@ -31,7 +31,7 @@ bool TestAudioProcessor::acceptsMidi() const
    #endif
 }
 
-bool TestAudioProcessor::producesMidi() const
+bool TimAudioProcessor::producesMidi() const
 {
    #if JucePlugin_ProducesMidiOutput
     return true;
@@ -40,7 +40,7 @@ bool TestAudioProcessor::producesMidi() const
    #endif
 }
 
-bool TestAudioProcessor::isMidiEffect() const
+bool TimAudioProcessor::isMidiEffect() const
 {
    #if JucePlugin_IsMidiEffect
     return true;
@@ -49,53 +49,53 @@ bool TestAudioProcessor::isMidiEffect() const
    #endif
 }
 
-double TestAudioProcessor::getTailLengthSeconds() const
+double TimAudioProcessor::getTailLengthSeconds() const
 {
     return 0.0;
 }
 
-int TestAudioProcessor::getNumPrograms()
+int TimAudioProcessor::getNumPrograms()
 {
     return 1;   // NB: some hosts don't cope very well if you tell them there are 0 programs,
                 // so this should be at least 1, even if you're not really implementing programs.
 }
 
-int TestAudioProcessor::getCurrentProgram()
+int TimAudioProcessor::getCurrentProgram()
 {
     return 0;
 }
 
-void TestAudioProcessor::setCurrentProgram (int index)
+void TimAudioProcessor::setCurrentProgram (int index)
 {
     juce::ignoreUnused (index);
 }
 
-const juce::String TestAudioProcessor::getProgramName (int index)
+const juce::String TimAudioProcessor::getProgramName (int index)
 {
     juce::ignoreUnused (index);
     return {};
 }
 
-void TestAudioProcessor::changeProgramName(int index, const juce::String& newName)
+void TimAudioProcessor::changeProgramName(int index, const juce::String& newName)
 {
     juce::ignoreUnused (index, newName);
 }
 
 //==============================================================================
-void TestAudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
+void TimAudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
 {
     // Use this method as the place to do any pre-playback
     // initialisation that you need..
     juce::ignoreUnused (sampleRate, samplesPerBlock);
 }
 
-void TestAudioProcessor::releaseResources()
+void TimAudioProcessor::releaseResources()
 {
     // When playback stops, you can use this as an opportunity to free up any
     // spare memory, etc.
 }
 
-bool TestAudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
+bool TimAudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
 {
   #if JucePlugin_IsMidiEffect
     juce::ignoreUnused (layouts);
@@ -123,13 +123,13 @@ bool TestAudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts) con
   #endif
 }
 
-void TestAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages)
+void TimAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages)
 {
     juce::ignoreUnused (midiMessages);
 
-    juce::ScopedNoDenormals noDenormals;
-    auto totalNumInputChannels  = getTotalNumInputChannels();
-    auto totalNumOutputChannels = getTotalNumOutputChannels();
+    juce::ScopedNoDenormals no_denormals;
+    const int total_num_input_channels = getTotalNumInputChannels();
+    const int total_num_output_channels = getTotalNumOutputChannels();
 
     // In case we have more outputs than inputs, this code clears any output
     // channels that didn't contain input data, (because these aren't
@@ -137,7 +137,7 @@ void TestAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mi
     // This is here to avoid people getting screaming feedback
     // when they first compile a plugin, but obviously you don't need to keep
     // this code if your algorithm always overwrites all the output channels.
-    for (int i = totalNumInputChannels; i < totalNumOutputChannels; ++i)
+    for (int i = total_num_input_channels; i < total_num_output_channels; ++i)
     {
         buffer.clear(i, 0, buffer.getNumSamples());
     }
@@ -148,7 +148,7 @@ void TestAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mi
     // the samples and the outer loop is handling the channels.
     // Alternatively, you can process the samples with the channels
     // interleaved by keeping the same state.
-    for (int channel = 0; channel < totalNumInputChannels; ++channel)
+    for (int channel = 0; channel < total_num_input_channels; ++channel)
     {
         float* channel_data = buffer.getWritePointer (channel);
         juce::ignoreUnused (channel_data);
@@ -157,18 +157,18 @@ void TestAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mi
 }
 
 //==============================================================================
-bool TestAudioProcessor::hasEditor() const
+bool TimAudioProcessor::hasEditor() const
 {
     return true; // (change this to false if you choose to not supply an editor)
 }
 
-juce::AudioProcessorEditor* TestAudioProcessor::createEditor()
+juce::AudioProcessorEditor* TimAudioProcessor::createEditor()
 {
-    return new ApolloVAudioProcessorEditor(*this);
+    return new TimAudioProcessorEditor(*this);
 }
 
 //==============================================================================
-void TestAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
+void TimAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
     // You should use this method to store your parameters in the memory block.
     // You could do that either as raw data, or use the XML or ValueTree classes
@@ -176,7 +176,7 @@ void TestAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
     juce::ignoreUnused (destData);
 }
 
-void TestAudioProcessor::setStateInformation (const void* data, int sizeInBytes)
+void TimAudioProcessor::setStateInformation (const void* data, int sizeInBytes)
 {
     // You should use this method to restore your parameters from this memory block,
     // whose contents will have been created by the getStateInformation() call.
@@ -187,5 +187,5 @@ void TestAudioProcessor::setStateInformation (const void* data, int sizeInBytes)
 // This creates new instances of the plugin..
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
-    return new TestAudioProcessor();
+    return new TimAudioProcessor();
 }

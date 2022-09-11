@@ -4,12 +4,12 @@
 #include "Biqaudratic.h"
 
 //==============================================================================
-class TestAudioProcessor  : public juce::AudioProcessor
+class TimAudioProcessor  : public juce::AudioProcessor
 {
 public:
     //==============================================================================
-    TestAudioProcessor();
-    ~TestAudioProcessor() override;
+    TimAudioProcessor();
+    ~TimAudioProcessor() override;
 
     //==============================================================================
     void prepareToPlay(double sampleRate, int samplesPerBlock) override;
@@ -45,5 +45,5 @@ public:
 
 private:
     //==============================================================================
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(TestAudioProcessor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(TimAudioProcessor)
 };

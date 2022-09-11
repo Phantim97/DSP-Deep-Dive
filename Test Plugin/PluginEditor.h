@@ -3,11 +3,11 @@
 #include "PluginProcessor.h"
 
 //==============================================================================
-class TestAudioProcessorEditor : public juce::AudioProcessorEditor
+class TimAudioProcessorEditor : public juce::AudioProcessorEditor
 {
 public:
-    explicit TestAudioProcessorEditor(TestAudioProcessor&);
-    ~TestAudioProcessorEditor() override;
+    explicit TimAudioProcessorEditor(TimAudioProcessor&);
+    ~TimAudioProcessorEditor() override;
 
     //==============================================================================
     void paint(juce::Graphics&) override;
@@ -16,7 +16,7 @@ public:
 private:
     // This reference is provided as a quick way for your editor to
     // access the processor object that created it.
-    TestAudioProcessor& processorRef;
+    TimAudioProcessor& processorRef;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (TestAudioProcessorEditor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (TimAudioProcessorEditor)
 };

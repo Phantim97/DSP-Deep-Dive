@@ -5,7 +5,7 @@
 #include <string>
 
 //==============================================================================
-TestAudioProcessorEditor::TestAudioProcessorEditor(TestAudioProcessor& p)
+TimAudioProcessorEditor::TimAudioProcessorEditor(TimAudioProcessor& p)
     : AudioProcessorEditor (&p), processorRef (p)
 {
     juce::ignoreUnused (processorRef);
@@ -14,12 +14,12 @@ TestAudioProcessorEditor::TestAudioProcessorEditor(TestAudioProcessor& p)
     setSize(400, 300);
 }
 
-TestAudioProcessorEditor::~TestAudioProcessorEditor()
+TimAudioProcessorEditor::~TimAudioProcessorEditor()
 {
 }
 
 //==============================================================================
-void TestAudioProcessorEditor::paint (juce::Graphics& g)
+void TimAudioProcessorEditor::paint (juce::Graphics& g)
 {
     // (Our component is opaque, so we must completely fill the background with a solid colour)
     g.fillAll (getLookAndFeel().findColour (juce::ResizableWindow::backgroundColourId));
@@ -32,7 +32,7 @@ void TestAudioProcessorEditor::paint (juce::Graphics& g)
     g.drawFittedText(txt , getLocalBounds(), juce::Justification::centred, 1);
 }
 
-void TestAudioProcessorEditor::resized()
+void TimAudioProcessorEditor::resized()
 {
     // This is generally where you'll want to lay out the positions of any
     // subcomponents in your editor..
