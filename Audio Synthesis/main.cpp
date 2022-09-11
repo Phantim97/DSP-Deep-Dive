@@ -1,3 +1,4 @@
+#include <corecrt_math_defines.h>
 #include <iostream>
 #include "olcNoiseMaker.h"
 typedef double FTYPE;
@@ -40,7 +41,8 @@ namespace synth
 		sawtooth_analog, //warmer, slower
 		sawtooth_optimized, //harsher, faster
 		noise,
-		easy_chord
+		easy_chord,
+		custom
 	};
 
 	double osc(const double hz, const double time, const Oscillator osc, const double lfo_hz = 0.0, const double lfo_amplitude = 0.0)
@@ -72,6 +74,8 @@ namespace synth
 			return (2.0 / olc::pi) * (hz * olc::pi * fmod(time, 1.0 / hz) - (olc::pi / 2.0));
 		case Oscillator::noise:
 			return 2.0 * (rand() / RAND_MAX) - 1.0;
+		case Oscillator::custom:
+			return sin((frequency + freq_modulation) * M_E) + cos(frequency + freq_modulation) * tan(frequency + freq_modulation);
 		default:
 			return 0.0;
 		}
@@ -294,9 +298,9 @@ namespace synth
 			}
 
 			const FTYPE sound =
-				+ 1.00 * synth::osc(synth::scale(n.id + 12), n.on - time, Oscillator::triangle, 5.0, 0.001)
-				+ .75 * synth::osc(synth::scale(n.id + 24), n.on - time, Oscillator::triangle)
-				+ .5 * synth::osc(synth::scale(n.id + 36), n.on - time, Oscillator::triangle);
+				+1.00 * synth::osc(synth::scale(n.id), n.on - time, Oscillator::triangle)
+				+ .75 * synth::osc(synth::scale(n.id + 12), n.on - time, Oscillator::custom)
+				+ .5 * synth::osc(synth::scale(n.id + 24), n.on - time, Oscillator::sine);
 
 			return amplitude * sound * volume_;
 		}
@@ -360,12 +364,12 @@ double make_noise(const double time)
 		FTYPE sound = 0;
 		if (note_vec[i].channel == 2)
 		{
-			sound = mine.sound(time, note_vec[i], note_finished);
+			sound = harmonica.sound(time, note_vec[i], note_finished);
 		}
 
 		if (note_vec[i].channel == 1)
 		{
-			sound = mine.sound(time, note_vec[i], note_finished) * 0.5;
+			sound = harmonica.sound(time, note_vec[i], note_finished) * 0.5;
 		}
 
 		mixed_output += sound;
