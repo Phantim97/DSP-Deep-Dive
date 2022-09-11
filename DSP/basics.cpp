@@ -19,7 +19,7 @@ double signal_variance(const double* signal, const double len)
 	double variance = 0;
 	const double mean = signal_mean(signal, len);
 
-#pragma omp parallel for reduction(+ : variance) shared(signal)
+	#pragma omp parallel for reduction(+ : variance)
 	for (int i = 0; i < len; i++)
 	{
 		variance += std::pow(signal[i] - mean, 2);
