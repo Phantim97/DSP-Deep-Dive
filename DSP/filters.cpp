@@ -1,4 +1,5 @@
-#include <corecrt_math_defines.h>
+#define _USE_MATH_DEFINES
+#include <cmath>
 #include <vector>
 
 #include "convolutions.h"
@@ -13,15 +14,19 @@ void lp_windowed_sinc_filter(const std::vector<double>& src, std::vector<double>
 	const size_t filter_length = kernel.size();
 
 	//Calculate the low pass filter kernel
+	const int middle = static_cast<int>(filter_length / 2);
 	for (int i = 0; i < filter_length; i++)
 	{
-		if (i - filter_length / 2 == 0)
+		//Signed distance from the center: with size_t, i - middle wraps around below the center
+		const int n = i - middle;
+		if (n == 0)
 		{
 			kernel[i] = 2 * M_PI * cutoff;
 		}
 		else
 		{
-			kernel[i] = sin(2 * M_PI * cutoff * (i - filter_length / 2) / (i - filter_length / 2));
+			//sinc: divide after the sin(), or n cancels and every weight is the same
+			kernel[i] = sin(2 * M_PI * cutoff * n) / n;
 			kernel[i] *= (0.54 - 0.46 * cos(2 * M_PI * i / filter_length));
 		}
 	}

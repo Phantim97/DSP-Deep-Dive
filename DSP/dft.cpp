@@ -18,6 +18,9 @@ void calc_sig_dft(const double* sig_src, double* sig_res_real, double* sig_res_i
 #include <complex>
 #include <omp.h>
 
+//OpenMP only knows + for built-in types; GCC needs this to reduce std::complex
+#pragma omp declare reduction(+ : std::complex<double> : omp_out += omp_in) initializer(omp_priv = std::complex<double>(0, 0))
+
 std::vector<std::complex<double>> dft_calc(const std::vector<std::complex<double>>& x)
 {
 	constexpr double two_pi = 2 * M_PI;
@@ -82,26 +85,28 @@ void calc_sig_idft(double* sig_re, double* sig_im, double* res, const int idft_l
 
 std::vector<double> idft_calc(std::vector<std::complex<double>>& in)
 {
-	std::vector<double> res;
-	res.resize(in.size());
+	//Real inverse DFT from bins 0 to N/2 (the rest mirror them for a real signal)
+	const int n = static_cast<int>(in.size());
+	const int half = n / 2;
+	std::vector<double> res(n, 0.0);
 
-	in[0].real(in[0].real() / 2);
-	in[0].imag(-in[0].imag() / 2);
-
+	//Bin 0 (DC), and Nyquist when N is even, have no mirror partner: divide by N, not N/2
 	#pragma omp parallel for
-	for (int k = 1; k < in.size() / 2; k++)
+	for (int k = 0; k <= half; k++)
 	{
-		in[k].real(in[k].real() / (in.size() / 2));
-		in[k].imag(-in[k].imag() / (in.size() / 2));
+		const bool unpaired = (k == 0) || (n % 2 == 0 && k == half);
+		const double scale = unpaired ? n : n / 2.0;
+		in[k].real(in[k].real() / scale);
+		in[k].imag(-in[k].imag() / scale);
 	}
 
 	//This algorithm is iteration dependent and cannot be parallelized
-	for (int k = 0; k < in.size() / 2; k++)
+	for (int k = 0; k <= half; k++)
 	{
-		for (int i = 0; i < in.size(); i++)
+		for (int i = 0; i < n; i++)
 		{
-			res[i] += in[k].real() * cos((2 * M_PI * k * i) / static_cast<double>(in.size()));
-			res[i] += in[k].imag() * sin((2 * M_PI * k * i) / static_cast<double>(in.size()));
+			res[i] += in[k].real() * cos((2 * M_PI * k * i) / static_cast<double>(n));
+			res[i] += in[k].imag() * sin((2 * M_PI * k * i) / static_cast<double>(n));
 		}
 	}
 
@@ -119,8 +124,9 @@ std::vector<std::complex<double>> complex_dft(const std::vector<std::complex<dou
         for (int i = 0; i < sz; i++)
         {
 			const double eval = 2 * M_PI * k * i / sz;
-            freq_domain[k].real(freq_domain[k].real() + time_domain[i].real() * cos(eval) + time_domain[k].imag() * sin(eval));
-            freq_domain[k].imag(freq_domain[k].imag() + time_domain[i].imag() * cos(eval) + time_domain[k].real() * sin(eval));
+            //x[i] * e^(-j*eval) = (re + j*im)(cos - j*sin) = (re*cos + im*sin) + j(im*cos - re*sin)
+            freq_domain[k].real(freq_domain[k].real() + time_domain[i].real() * cos(eval) + time_domain[i].imag() * sin(eval));
+            freq_domain[k].imag(freq_domain[k].imag() + time_domain[i].imag() * cos(eval) - time_domain[i].real() * sin(eval));
         }
     }
 
@@ -160,6 +166,8 @@ std::vector<std::complex<double>> complex_idft_euler(const std::vector<std::comp
 			const double eval = two_pi * k * n / sz;
 			freq_domain[k] += time_domain[n] * exp(1i * eval);
 		}
+
+		freq_domain[k] /= static_cast<double>(sz); //The inverse divides by N
 	}
 
 	return freq_domain;
