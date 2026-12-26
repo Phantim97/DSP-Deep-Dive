@@ -1,4 +1,5 @@
 #pragma once
+#include <cstring>
 
 enum FilterCoeffs {a0 ,a1 , a2, b1, b2, c0, d0, num_coeffs};
 
@@ -10,7 +11,7 @@ class BiquadParameters
 {
 public:
 	BiquadParameters() = default;
-	BiquadParameters& operator=(const BiquadParameters& params);
+	BiquadParameters& operator=(const BiquadParameters& params) = default; //Was declared but never defined, so it would not link
 
 	BiquadAlgorithm biquad_calc_type = BiquadAlgorithm::kDirect;
 };
@@ -66,7 +67,7 @@ public:
 		{
 			const double wn = xn - (coeff_array_[b1] * state_array_[x_z1]) - (coeff_array_[b2] * state_array_[x_z2]);
 
-			const double yn = coeff_array_[a0] * wn + coeff_array_[a1] * state_array_[x_z2] + coeff_array_[a2] * state_array_[x_z2];
+			const double yn = coeff_array_[a0] * wn + coeff_array_[a1] * state_array_[x_z1] + coeff_array_[a2] * state_array_[x_z2]; //a1 pairs with w(n-1), a2 with w(n-2)
 
 			//Update states
 			state_array_[x_z2] = state_array_[x_z1];
@@ -97,16 +98,19 @@ public:
 
 			//underflow check
 
-			yn = coeff_array_[a1] * xn - coeff_array_[b1] * state_array_[x_z2];
+			//Update states: z1 uses the old z2, so it goes first
+			state_array_[x_z1] = coeff_array_[a1] * xn - coeff_array_[b1] * yn + state_array_[x_z2];
 			state_array_[x_z2] = coeff_array_[a2] * xn - coeff_array_[b2] * yn;
 
 			return yn;
 		}
+
+		return xn; //Unknown form: pass the sample through rather than return nothing
 	}
 
 	void set_coefficients(double* coeffs)
 	{
-		memcpy(coeffs, coeff_array_ ,FilterCoeffs::num_coeffs * sizeof(double));
+		memcpy(coeff_array_, coeffs, FilterCoeffs::num_coeffs * sizeof(double)); //Destination first: copy the caller's values in
 	}
 
 	double* get_coefficients()

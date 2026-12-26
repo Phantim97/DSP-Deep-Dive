@@ -19,9 +19,12 @@ endif()
 add_executable(test_filters test_filters.cpp ${ROOT}/DSP/filters.cpp)
 target_include_directories(test_filters PRIVATE ${ROOT}/DSP)
 
+add_executable(test_biquad test_biquad.cpp)
+target_include_directories(test_biquad PRIVATE "${ROOT}/Test Plugin")
+
 add_executable(test_filter_analysis test_filter_analysis.cpp)
 target_include_directories(test_filter_analysis PRIVATE "${ROOT}/Filter Analysis")
 
-foreach(t test_dft test_filters test_filter_analysis)
+foreach(t test_dft test_filters test_biquad test_filter_analysis)
     add_test(NAME ${t} COMMAND ${t})
 endforeach()
