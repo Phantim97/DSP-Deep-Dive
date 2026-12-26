@@ -1,2 +1,10 @@
 # DSP-Deep-Dive
 Testing DSP Algorithms and Formulas
+
+## Tests
+
+```sh
+cmake -S tests -B build-tests
+cmake --build build-tests
+ctest --test-dir build-tests --output-on-failure
+```
