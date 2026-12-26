@@ -14,20 +14,37 @@ void lp_windowed_sinc_filter(const std::vector<double>& src, std::vector<double>
 	const size_t filter_length = kernel.size();
 
 	//Calculate the low pass filter kernel
-	const int middle = static_cast<int>(filter_length / 2);
-	for (int i = 0; i < filter_length; i++)
+	if (filter_length == 1)
 	{
-		//Signed distance from the center: with size_t, i - middle wraps around below the center
-		const int n = i - middle;
-		if (n == 0)
+		kernel[0] = 1.0; //A single weight passes the signal unchanged
+	}
+	else
+	{
+		const int middle = static_cast<int>(filter_length / 2);
+		//The window spans 0 to length - 1, so with an odd length it peaks at the center and is symmetric
+		const double window_span = static_cast<double>(filter_length - 1);
+		double sum = 0.0;
+		for (int i = 0; i < filter_length; i++)
 		{
-			kernel[i] = 2 * M_PI * cutoff;
+			//Signed distance from the center: with size_t, i - middle wraps around below the center
+			const int n = i - middle;
+			if (n == 0)
+			{
+				kernel[i] = 2 * M_PI * cutoff;
+			}
+			else
+			{
+				//sinc: divide after the sin(), or n cancels and every weight is the same
+				kernel[i] = sin(2 * M_PI * cutoff * n) / n;
+			}
+			kernel[i] *= (0.54 - 0.46 * cos(2 * M_PI * i / window_span));
+			sum += kernel[i];
 		}
-		else
+
+		//Weights summing to 1 give a gain of 1 at DC: a constant input comes out unchanged
+		for (int i = 0; i < filter_length; i++)
 		{
-			//sinc: divide after the sin(), or n cancels and every weight is the same
-			kernel[i] = sin(2 * M_PI * cutoff * n) / n;
-			kernel[i] *= (0.54 - 0.46 * cos(2 * M_PI * i / filter_length));
+			kernel[i] /= sum;
 		}
 	}
 

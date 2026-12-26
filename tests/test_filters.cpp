@@ -56,18 +56,50 @@ TEST(half_gain_near_cutoff)
 	CHECK(g > 0.4 && g < 0.6);
 }
 
-TEST(kernel_is_symmetric)
+// Odd lengths only: an even-length kernel has no center tap, so it can't be symmetric around one.
+constexpr int odd_lengths[] = {21, 51, 101};
+
+static std::vector<double> make_kernel(const int length, const double cutoff)
 {
 	std::vector<double> src(signal_length, 0.0);
 	std::vector<double> dst(signal_length, 0.0);
-	std::vector<double> kernel(kernel_length);
-	lp_windowed_sinc_filter(src, dst, kernel, 0.2);
-	const int middle = kernel_length / 2;
-	for (int n = 1; n < middle; ++n)
+	std::vector<double> kernel(length);
+	lp_windowed_sinc_filter(src, dst, kernel, cutoff);
+	return kernel;
+}
+
+TEST(kernel_is_symmetric)
+{
+	for (const int length : odd_lengths)
 	{
-		// The Hamming window is not quite symmetric with i / length, so allow a little.
-		CHECK(near(kernel[middle - n], kernel[middle + n], 0.02));
+		const std::vector<double> kernel = make_kernel(length, 0.2);
+		for (int i = 0; i < length; ++i)
+		{
+			CHECK(near(kernel[i], kernel[length - 1 - i], 1e-12));
+		}
 	}
+}
+
+TEST(constant_input_comes_out_unchanged)
+{
+	// Unity gain at DC: before the fix, 1.0 came out as about 3.14.
+	for (const int length : odd_lengths)
+	{
+		std::vector<double> src(signal_length, 1.0);
+		std::vector<double> dst(signal_length, 0.0);
+		std::vector<double> kernel(length);
+		lp_windowed_sinc_filter(src, dst, kernel, 0.2);
+		for (int i = 0; i < signal_length - length; ++i)
+		{
+			CHECK(near(dst[i], 1.0, 1e-12));
+		}
+	}
+}
+
+TEST(single_weight_passes_signal)
+{
+	const std::vector<double> kernel = make_kernel(1, 0.2);
+	CHECK(near(kernel[0], 1.0));
 }
 
 int main()
